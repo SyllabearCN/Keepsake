@@ -21,7 +21,24 @@ const props = withDefaults(defineProps<{
 const newUrl = ref('')
 const uploading = ref(0)
 const nextPhotoIndex = ref(1)
+const previewIndex = ref<number | null>(null)
 const { request, errorMessage } = useCmsApi()
+
+const previewPhoto = computed(() => (
+  previewIndex.value === null ? null : photos.value[previewIndex.value] ?? null
+))
+const previewOpen = computed({
+  get: () => previewPhoto.value !== null,
+  set: (open: boolean) => {
+    if (!open)
+      previewIndex.value = null
+  },
+})
+const previewTitle = computed(() => {
+  if (!previewPhoto.value || previewIndex.value === null)
+    return '照片预览'
+  return `${previewIndex.value + 1} / ${photos.value.length} · ${previewPhoto.value.filename || '照片'}`
+})
 
 interface CustomUploadOptions {
   file: File
@@ -132,6 +149,16 @@ function move(index: number, offset: number) {
     photos.value = next
   }
 }
+
+function showPreview(index: number) {
+  previewIndex.value = index
+}
+
+function movePreview(offset: number) {
+  if (previewIndex.value === null || !photos.value.length)
+    return
+  previewIndex.value = (previewIndex.value + offset + photos.value.length) % photos.value.length
+}
 </script>
 
 <template>
@@ -181,12 +208,19 @@ function move(index: number, offset: number) {
         class="photo-tile"
         :class="{ 'photo-tile--cover': cover === photo.url }"
       >
-        <img
-          :src="cmsThumbnail(photo.url, 480)"
-          :alt="photo.filename || `照片 ${index + 1}`"
-          loading="lazy"
-          decoding="async"
+        <button
+          type="button"
+          class="photo-tile__open"
+          :aria-label="`查看第 ${index + 1} 张照片大图`"
+          @click="showPreview(index)"
         >
+          <img
+            :src="cmsThumbnail(photo.url, 480)"
+            :alt="photo.filename || `照片 ${index + 1}`"
+            loading="lazy"
+            decoding="async"
+          >
+        </button>
         <span class="photo-tile__index">{{ String(index + 1).padStart(2, '0') }}</span>
         <button
           type="button"
@@ -233,6 +267,50 @@ function move(index: number, offset: number) {
       <PictureOutlined />
       <p>还没有照片。上传文件或粘贴图片地址开始整理。</p>
     </div>
+
+    <a-modal
+      v-model:open="previewOpen"
+      wrap-class-name="photo-preview-modal"
+      :title="previewTitle"
+      :footer="null"
+      :width="'min(1100px, calc(100vw - 1.5rem))'"
+      centered
+      :keyboard="true"
+    >
+      <div
+        v-if="previewPhoto"
+        class="photo-preview"
+      >
+        <div class="photo-preview__stage">
+          <button
+            v-if="photos.length > 1"
+            type="button"
+            class="photo-preview__nav photo-preview__nav--previous"
+            aria-label="上一张照片"
+            @click="movePreview(-1)"
+          >
+            <ArrowLeftOutlined />
+          </button>
+          <img
+            :src="previewPhoto.url"
+            :alt="previewPhoto.filename || '照片大图预览'"
+          >
+          <button
+            v-if="photos.length > 1"
+            type="button"
+            class="photo-preview__nav photo-preview__nav--next"
+            aria-label="下一张照片"
+            @click="movePreview(1)"
+          >
+            <ArrowRightOutlined />
+          </button>
+        </div>
+        <div class="photo-preview__meta">
+          <span>{{ previewPhoto.filename || `照片 ${(previewIndex ?? 0) + 1}` }}</span>
+          <small>点击左右按钮切换照片</small>
+        </div>
+      </div>
+    </a-modal>
   </div>
 </template>
 
@@ -288,7 +366,18 @@ function move(index: number, offset: number) {
   border-color: var(--cms-sun);
 }
 
-.photo-tile img {
+.photo-tile__open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.photo-tile__open img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -296,6 +385,7 @@ function move(index: number, offset: number) {
 
 .photo-tile::after {
   position: absolute;
+  z-index: 1;
   inset: 0;
   background: linear-gradient(transparent 45%, rgba(7, 23, 19, 0.75));
   pointer-events: none;
@@ -391,6 +481,103 @@ function move(index: number, offset: number) {
   font-size: 0.7rem;
 }
 
+.photo-preview {
+  overflow: hidden;
+  background: #0b1714;
+}
+
+.photo-preview__stage {
+  position: relative;
+  display: grid;
+  min-height: 16rem;
+  max-height: 76svh;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06), transparent 42%),
+    #07100e;
+}
+
+.photo-preview__stage > img {
+  display: block;
+  max-width: 100%;
+  max-height: 76svh;
+  object-fit: contain;
+}
+
+.photo-preview__nav {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  color: white;
+  background: rgba(9, 24, 20, 0.7);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.photo-preview__nav--previous {
+  left: 0.8rem;
+}
+
+.photo-preview__nav--next {
+  right: 0.8rem;
+}
+
+.photo-preview__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.72rem;
+}
+
+.photo-preview__meta span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photo-preview__meta small {
+  flex: none;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 0.64rem;
+}
+
+:global(.photo-preview-modal .ant-modal-content) {
+  overflow: hidden;
+  padding: 0;
+  background: #0b1714;
+}
+
+:global(.photo-preview-modal .ant-modal-header) {
+  margin: 0;
+  padding: 1rem 3.4rem 0.85rem 1rem;
+  background: #0b1714;
+}
+
+:global(.photo-preview-modal .ant-modal-title),
+:global(.photo-preview-modal .ant-modal-close) {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+:global(.photo-preview-modal .ant-modal-close:hover) {
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:global(.photo-preview-modal .ant-modal-body) {
+  padding: 0;
+}
+
 @media (max-width: 540px) {
   .photo-manager__header {
     flex-direction: column;
@@ -402,6 +589,20 @@ function move(index: number, offset: number) {
 
   .photo-manager__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-preview__stage,
+  .photo-preview__stage > img {
+    max-height: 68svh;
+  }
+
+  .photo-preview__nav {
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+
+  .photo-preview__meta small {
+    display: none;
   }
 }
 </style>

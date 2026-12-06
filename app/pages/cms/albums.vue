@@ -45,6 +45,21 @@ function openEditor(record: AlbumRecord | null = null) {
   editorOpen.value = true
 }
 
+function albumRowProps(record: AlbumRecord) {
+  return {
+    'class': 'cms-clickable-row',
+    'tabindex': 0,
+    'aria-label': `编辑相册：${record.title}`,
+    'onClick': () => openEditor(record),
+    'onKeydown': (event: KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        openEditor(record)
+      }
+    },
+  }
+}
+
 async function remove(record: AlbumRecord) {
   Modal.confirm({
     title: `删除「${record.title}」？`,
@@ -143,6 +158,7 @@ onMounted(() => {
           row-key="_id"
           :pagination="false"
           :scroll="{ x: 920 }"
+          :custom-row="albumRowProps"
         >
           <template #bodyCell="{ column, record }">
             <template v-if="column.key === 'album'">
@@ -164,13 +180,18 @@ onMounted(() => {
               <span class="photo-count">{{ record.photos.length }} 张</span>
             </template>
             <template v-else-if="column.key === 'enabled'">
-              <CmsEnabledSwitch
-                resource="albums"
-                :record="record"
-              />
+              <div @click.stop>
+                <CmsEnabledSwitch
+                  resource="albums"
+                  :record="record"
+                />
+              </div>
             </template>
             <template v-else-if="column.key === 'actions'">
-              <div class="cms-row-actions">
+              <div
+                class="cms-row-actions"
+                @click.stop
+              >
                 <button
                   type="button"
                   class="cms-action-link"
