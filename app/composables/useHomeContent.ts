@@ -9,6 +9,7 @@ const emptyManifest: MediaManifest = {
   journeyCovers: [],
   storyCovers: [],
   aboutPhotos: [],
+  anniversaries: [],
   journeys: [],
   stories: [],
 }

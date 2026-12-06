@@ -8,6 +8,12 @@ export interface AlbumPhoto {
   filename?: string
   width?: number
   height?: number
+  year?: string
+  label?: string
+  label_en?: string
+  note?: string
+  note_en?: string
+  position?: string
 }
 
 export interface AlbumRecord {
@@ -92,6 +98,7 @@ export interface DashboardResponse {
     stories: number
     videos: number
     banners: number
+    anniversaries: number
     enabled: number
     disabled: number
   }

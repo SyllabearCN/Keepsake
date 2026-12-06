@@ -98,6 +98,12 @@ function normalizePhotos(input: ResourceInput): AlbumPhoto[] {
       filename: stringValue(photo, 'filename') || url.split('/').pop(),
       width: numberValue(photo, 'width') || undefined,
       height: numberValue(photo, 'height') || undefined,
+      year: stringValue(photo, 'year') || undefined,
+      label: stringValue(photo, 'label') || undefined,
+      label_en: stringValue(photo, 'label_en') || undefined,
+      note: stringValue(photo, 'note') || undefined,
+      note_en: stringValue(photo, 'note_en') || undefined,
+      position: stringValue(photo, 'position') || undefined,
     }]
   })
 

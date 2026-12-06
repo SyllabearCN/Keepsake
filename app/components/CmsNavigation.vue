@@ -2,6 +2,7 @@
 import {
   AppstoreOutlined,
   FileTextOutlined,
+  HeartOutlined,
   HomeOutlined,
   PictureOutlined,
   VideoCameraOutlined,
@@ -24,6 +25,7 @@ const items = [
   { path: '/cms/albums', label: '家庭相册', icon: PictureOutlined },
   { path: '/cms/stories', label: '文字记录', icon: FileTextOutlined },
   { path: '/cms/videos', label: '旅行影像', icon: VideoCameraOutlined },
+  { path: '/cms/anniversaries', label: '周年照片', icon: HeartOutlined },
   { path: '/cms/banners', label: '页面横图', icon: AppstoreOutlined },
 ]
 

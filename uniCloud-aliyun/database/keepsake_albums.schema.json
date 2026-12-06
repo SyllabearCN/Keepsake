@@ -51,7 +51,13 @@
           "key": { "bsonType": "string" },
           "filename": { "bsonType": "string" },
           "width": { "bsonType": "int" },
-          "height": { "bsonType": "int" }
+          "height": { "bsonType": "int" },
+          "year": { "bsonType": "string" },
+          "label": { "bsonType": "string" },
+          "label_en": { "bsonType": "string" },
+          "note": { "bsonType": "string" },
+          "note_en": { "bsonType": "string" },
+          "position": { "bsonType": "string" }
         }
       }
     },

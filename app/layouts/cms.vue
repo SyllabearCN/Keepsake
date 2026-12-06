@@ -44,6 +44,7 @@ const pageTitles: Record<string, string> = {
   '/albums': '家庭相册',
   '/stories': '文字记录',
   '/videos': '旅行影像',
+  '/anniversaries': '周年照片',
   '/banners': '页面横图',
 }
 
@@ -51,6 +52,7 @@ pageTitles['/cms'] = '内容概览'
 pageTitles['/cms/albums'] = '家庭相册'
 pageTitles['/cms/stories'] = '文字记录'
 pageTitles['/cms/videos'] = '旅行影像'
+pageTitles['/cms/anniversaries'] = '周年照片'
 pageTitles['/cms/banners'] = '页面横图'
 
 const currentTitle = computed(() => pageTitles[route.path] ?? 'Keepsake CMS')

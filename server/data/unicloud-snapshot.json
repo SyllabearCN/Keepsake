@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-23T03:12:17.195Z",
+  "generatedAt": "2026-12-06T10:31:39.068Z",
   "albums": [
     {
       "_id": "ocean-kingdom-2026-08-10",
@@ -8523,6 +8523,50 @@
       "description": "婚礼筹备中，记录于 2023-09-30，共 41 张照片。",
       "sort_order": 8,
       "enabled": true
+    },
+    {
+      "_id": "anniversary-years",
+      "title": "周年照片",
+      "slug": "years",
+      "date": "2023-09-30",
+      "cover": "https://mp-174d4239-a43e-4e0a-9fdc-92547241a10b.cdn.bspapp.com/keepsake/albums/years/anniversary-1-2024.webp",
+      "list": [
+        "https://mp-174d4239-a43e-4e0a-9fdc-92547241a10b.cdn.bspapp.com/keepsake/albums/years/anniversary-1-2024.webp",
+        "https://mp-174d4239-a43e-4e0a-9fdc-92547241a10b.cdn.bspapp.com/keepsake/albums/years/anniversary-2-2025.webp"
+      ],
+      "photos": [
+        {
+          "id": "anniversary-2024",
+          "key": "keepsake/albums/years/anniversary-1-2024.webp",
+          "url": "https://mp-174d4239-a43e-4e0a-9fdc-92547241a10b.cdn.bspapp.com/keepsake/albums/years/anniversary-1-2024.webp",
+          "filename": "anniversary-1-2024.webp",
+          "year": "2024",
+          "label": "结婚一周年",
+          "label_en": "First anniversary",
+          "note": "第一次一起庆祝",
+          "note_en": "Our first year celebrating together",
+          "position": "center 55%",
+          "width": 1200,
+          "height": 1600
+        },
+        {
+          "id": "anniversary-2025",
+          "key": "keepsake/albums/years/anniversary-2-2025.webp",
+          "url": "https://mp-174d4239-a43e-4e0a-9fdc-92547241a10b.cdn.bspapp.com/keepsake/albums/years/anniversary-2-2025.webp",
+          "filename": "anniversary-2-2025.webp",
+          "year": "2025",
+          "label": "结婚两周年",
+          "label_en": "Second anniversary",
+          "note": "还是最喜欢靠着你",
+          "note_en": "Still my favorite place to lean in",
+          "position": "center 34%",
+          "width": 1200,
+          "height": 1600
+        }
+      ],
+      "description": "结婚周年照片组，统一保存在 keepsake/albums/years。",
+      "sort_order": 0,
+      "enabled": false
     }
   ],
   "videos": [

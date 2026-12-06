@@ -3,6 +3,7 @@ import { getUniCloudClient } from './unicloudClient'
 import snapshot from '../data/unicloud-snapshot.json'
 import type {
   Album,
+  AnniversaryPhoto,
   GalleryPhoto,
   Journey,
   MediaAsset,
@@ -17,6 +18,12 @@ interface CloudPhoto {
   width?: number
   height?: number
   filename?: string
+  year?: string
+  label?: string
+  label_en?: string
+  note?: string
+  note_en?: string
+  position?: string
 }
 
 interface CloudAlbum {
@@ -218,6 +225,30 @@ function mapStoryDocument(story: CloudStory): StoryDocument {
   }
 }
 
+function mapAnniversary(album: CloudAlbum, photo: CloudPhoto, index: number): AnniversaryPhoto {
+  const filenameYear = photo.filename?.match(/20\d{2}/)?.[0]
+  const year = photo.year || filenameYear || String(new Date().getFullYear())
+  const anniversaryNumber = Math.max(1, Number(year) - 2023)
+  const label = photo.label || `结婚${anniversaryNumber === 1 ? '一' : anniversaryNumber === 2 ? '两' : anniversaryNumber === 3 ? '三' : anniversaryNumber}周年`
+  return {
+    id: photo.id || `${album.slug || album._id}-${index + 1}`,
+    year,
+    label: {
+      zh: label,
+      en: photo.label_en || `Anniversary ${anniversaryNumber}`,
+    },
+    note: {
+      zh: photo.note || `记录我们结婚第 ${anniversaryNumber} 年`,
+      en: photo.note_en || `Our wedding anniversary, year ${anniversaryNumber}`,
+    },
+    src: photo.url,
+    storageKey: '',
+    width: photo.width || 1200,
+    height: photo.height || 1600,
+    position: photo.position || 'center 45%',
+  }
+}
+
 function buildContent(
   albums: CloudAlbum[],
   videos: CloudVideo[],
@@ -232,6 +263,7 @@ function buildContent(
   const enabledAlbums = albums.filter(album => album.enabled !== false)
   const enabledVideos = videos.filter(video => video.enabled !== false)
   const enabledStories = stories.filter(story => story.enabled !== false)
+  const anniversaryAlbum = albums.find(album => album.slug === 'years' || album._id === 'anniversary-years')
   const gallery = enabledAlbums.flatMap((album) => {
     const photos = album.photos?.length
       ? album.photos
@@ -260,6 +292,9 @@ function buildContent(
         banner.width,
         banner.height,
         banner.storage_key,
+      )),
+      anniversaries: (anniversaryAlbum?.photos ?? []).map((photo, index) => (
+        mapAnniversary(anniversaryAlbum as CloudAlbum, photo, index)
       )),
       journeys: enabledVideos.map(mapVideo),
       stories: enabledStories.map(mapStorySummary),

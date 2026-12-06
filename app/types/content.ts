@@ -42,6 +42,18 @@ export interface MediaAsset {
   height: number
 }
 
+export interface AnniversaryPhoto {
+  id: string
+  year: string
+  label: LocalizedText
+  note: LocalizedText
+  src: string
+  storageKey: string
+  width: number
+  height: number
+  position: string
+}
+
 export interface MediaManifest {
   generatedAt: string
   source: 'cloud' | 'snapshot'
@@ -51,6 +63,7 @@ export interface MediaManifest {
   journeyCovers: MediaAsset[]
   storyCovers: MediaAsset[]
   aboutPhotos: MediaAsset[]
+  anniversaries: AnniversaryPhoto[]
   journeys: Journey[]
   stories: StorySummary[]
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useMediaLibrary } from '~/composables/useMediaLibrary'
+import { cmsThumbnail } from '~/utils/cmsThumbnail'
 
 interface AnniversaryFrame {
   id: string
@@ -14,7 +15,7 @@ interface AnniversaryFrame {
   mark: string
 }
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { media } = await useMediaLibrary()
 
 useSeoMeta({
@@ -85,7 +86,7 @@ const technologyStack = computed(() => [
   },
 ])
 
-const anniversaryFrames = computed<AnniversaryFrame[]>(() => [
+const legacyAnniversaryFrames = computed<AnniversaryFrame[]>(() => [
   {
     id: '2024',
     kind: 'photo',
@@ -110,31 +111,57 @@ const anniversaryFrames = computed<AnniversaryFrame[]>(() => [
     rotation: '2.2deg',
     mark: '',
   },
-  {
-    id: '2026',
-    kind: 'empty',
-    label: t('about.anniversaryThreeLabel'),
-    year: '2026',
-    note: t('about.anniversaryThreeNote'),
-    image: '',
-    srcset: '',
-    position: 'center',
-    rotation: '-1.4deg',
-    mark: '26',
-  },
-  {
-    id: 'forever',
-    kind: 'empty',
-    label: t('about.anniversaryFutureLabel'),
-    year: t('about.anniversaryFutureYear'),
-    note: t('about.anniversaryFutureNote'),
-    image: '',
-    srcset: '',
-    position: 'center',
-    rotation: '1.8deg',
-    mark: '∞',
-  },
 ])
+
+const anniversaryFrames = computed<AnniversaryFrame[]>(() => {
+  const managedFrames = media.value.anniversaries.map<AnniversaryFrame>((photo, index) => ({
+    id: photo.id,
+    kind: 'photo',
+    label: locale.value.startsWith('en') ? photo.label.en : photo.label.zh,
+    year: photo.year,
+    note: locale.value.startsWith('en') ? photo.note.en : photo.note.zh,
+    image: photo.src,
+    srcset: [
+      `${cmsThumbnail(photo.src, 720)} 720w`,
+      `${cmsThumbnail(photo.src, 1200)} 1200w`,
+    ].join(', '),
+    position: photo.position || 'center 45%',
+    rotation: ['-2.4deg', '2.2deg', '-1.4deg', '1.8deg'][index % 4] ?? '0deg',
+    mark: '',
+  }))
+  const photoFrames = managedFrames.length ? managedFrames : legacyAnniversaryFrames.value
+  const emptyFrames: AnniversaryFrame[] = managedFrames.length
+    ? []
+    : [{
+        id: '2026',
+        kind: 'empty',
+        label: t('about.anniversaryThreeLabel'),
+        year: '2026',
+        note: t('about.anniversaryThreeNote'),
+        image: '',
+        srcset: '',
+        position: 'center',
+        rotation: '-1.4deg',
+        mark: '26',
+      }]
+
+  return [
+    ...photoFrames,
+    ...emptyFrames,
+    {
+      id: 'forever',
+      kind: 'empty',
+      label: t('about.anniversaryFutureLabel'),
+      year: t('about.anniversaryFutureYear'),
+      note: t('about.anniversaryFutureNote'),
+      image: '',
+      srcset: '',
+      position: 'center',
+      rotation: '1.8deg',
+      mark: '∞',
+    },
+  ]
+})
 
 const activeAnniversaryFrame = ref<AnniversaryFrame | null>(null)
 const anniversaryLightboxOpen = ref(false)
@@ -262,7 +289,10 @@ function openAnniversary(frame: AnniversaryFrame) {
       </div>
     </section>
 
-    <section class="page-shell py-20 sm:py-28">
+    <section
+      id="anniversary-wall"
+      class="page-shell scroll-mt-24 py-20 sm:py-28"
+    >
       <div class="anniversary-wall relative overflow-hidden rounded-[2rem] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
         <div
           class="pointer-events-none absolute -left-20 top-8 size-64 rounded-full bg-[#d9b26f]/20 blur-3xl"

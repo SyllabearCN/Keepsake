@@ -5,6 +5,9 @@ import type { AlbumPhoto, AlbumRecord } from '#shared/cms'
 const props = defineProps<{
   open: boolean
   record?: AlbumRecord | null
+  preset?: Partial<AlbumRecord>
+  lockedSlug?: string
+  editorTitle?: string
 }>()
 
 const emit = defineEmits<{
@@ -26,6 +29,8 @@ const form = reactive({
   enabled: true,
 })
 const storageSlug = computed(() => {
+  if (props.lockedSlug)
+    return props.lockedSlug
   const source = form.slug || `${form.title}-${form.date}`
   const slug = source
     .toLowerCase()
@@ -36,12 +41,12 @@ const storageSlug = computed(() => {
 
 function reset() {
   const record = props.record
-  form.title = record?.title ?? ''
-  form.slug = record?.slug ?? ''
-  form.date = record?.date ?? new Date().toISOString().slice(0, 10)
-  form.description = record?.description ?? ''
-  form.sort_order = record?.sort_order ?? 0
-  form.enabled = record?.enabled ?? true
+  form.title = record?.title ?? props.preset?.title ?? ''
+  form.slug = props.lockedSlug ?? record?.slug ?? props.preset?.slug ?? ''
+  form.date = record?.date ?? props.preset?.date ?? new Date().toISOString().slice(0, 10)
+  form.description = record?.description ?? props.preset?.description ?? ''
+  form.sort_order = record?.sort_order ?? props.preset?.sort_order ?? 0
+  form.enabled = record?.enabled ?? props.preset?.enabled ?? true
   photos.value = record?.photos?.map(photo => ({ ...photo })) ?? []
   cover.value = record?.cover ?? photos.value[0]?.url ?? ''
   formRef.value?.clearValidate()
@@ -94,7 +99,7 @@ async function save() {
 <template>
   <a-drawer
     :open="open"
-    :title="record ? '编辑相册' : '新建相册'"
+    :title="editorTitle || (record ? '编辑相册' : '新建相册')"
     width="min(940px, 100vw)"
     root-class-name="cms-editor-drawer"
     :destroy-on-close="true"
@@ -124,6 +129,7 @@ async function save() {
           <a-input
             v-model:value="form.slug"
             placeholder="留空会根据名称和日期生成"
+            :disabled="Boolean(lockedSlug)"
           />
         </a-form-item>
         <a-form-item
@@ -142,6 +148,7 @@ async function save() {
         >
           <a-switch
             v-model:checked="form.enabled"
+            :disabled="Boolean(lockedSlug)"
           />
         </a-form-item>
       </div>

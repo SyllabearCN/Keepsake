@@ -119,6 +119,12 @@ function normalizePhotos(input) {
       filename: stringValue(raw, 'filename') || url.split('/').pop(),
       width: numberValue(raw, 'width') || undefined,
       height: numberValue(raw, 'height') || undefined,
+      year: stringValue(raw, 'year') || undefined,
+      label: stringValue(raw, 'label') || undefined,
+      label_en: stringValue(raw, 'label_en') || undefined,
+      note: stringValue(raw, 'note') || undefined,
+      note_en: stringValue(raw, 'note_en') || undefined,
+      position: stringValue(raw, 'position') || undefined,
     }]
   })
 }
@@ -436,6 +442,7 @@ async function dashboard() {
     total + (Array.isArray(album.photos) ? album.photos.length : 0)
   ), 0)
   const records = [...albums, ...stories, ...videos]
+  const anniversaryAlbum = albums.find(album => album.slug === 'years' || album._id === 'anniversary-years')
   return {
     counts: {
       albums: albums.length,
@@ -443,6 +450,7 @@ async function dashboard() {
       stories: stories.length,
       videos: videos.length,
       banners: banners.length,
+      anniversaries: Array.isArray(anniversaryAlbum?.photos) ? anniversaryAlbum.photos.length : 0,
       enabled: records.filter(item => item.enabled !== false).length,
       disabled: records.filter(item => item.enabled === false).length,
     },

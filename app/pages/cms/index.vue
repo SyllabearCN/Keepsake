@@ -2,6 +2,7 @@
 import {
   ArrowRightOutlined,
   FileTextOutlined,
+  HeartOutlined,
   PictureOutlined,
   PlusOutlined,
   VideoCameraOutlined,
@@ -40,7 +41,7 @@ const statCards = computed(() => {
 
 const totalContent = computed(() => {
   const counts = dashboard.value?.counts
-  return Math.max(1, (counts?.albums ?? 0) + (counts?.stories ?? 0) + (counts?.videos ?? 0))
+  return Math.max(1, (counts?.albums ?? 0) + (counts?.stories ?? 0) + (counts?.videos ?? 0) + (counts?.anniversaries ?? 0))
 })
 
 const enabledRatio = computed(() => {
@@ -407,6 +408,17 @@ onMounted(loadDashboard)
           <span>
             <strong>添加旅行影像</strong>
             <small>维护 Bilibili 视频索引</small>
+          </span>
+          <ArrowRightOutlined />
+        </button>
+        <button
+          type="button"
+          @click="create('/cms/anniversaries')"
+        >
+          <span class="quick-panel__icon quick-panel__icon--teal"><HeartOutlined /></span>
+          <span>
+            <strong>维护周年照片</strong>
+            <small>更新展厅里的结婚周年照片墙</small>
           </span>
           <ArrowRightOutlined />
         </button>
@@ -968,6 +980,11 @@ onMounted(loadDashboard)
 .quick-panel__icon--coral {
   color: #b35340;
   background: #fce9e3;
+}
+
+.quick-panel__icon--teal {
+  color: #33736c;
+  background: #e4f2ef;
 }
 
 @media (max-width: 1180px) {
