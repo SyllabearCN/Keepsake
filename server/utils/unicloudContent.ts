@@ -268,7 +268,15 @@ function buildContent(
     const photos = album.photos?.length
       ? album.photos
       : album.list.map(url => ({ url }))
-    return photos.map((photo, index) => mapGalleryPhoto(album, photo, index))
+    const seen = new Set<string>()
+    return photos.flatMap((photo, index) => {
+      const url = photo.url.split('?')[0]
+      if (!url || seen.has(url)) {
+        return []
+      }
+      seen.add(url)
+      return [mapGalleryPhoto(album, photo, index)]
+    })
   })
   const heroBanners = banners.filter(banner => banner.usage === 'hero')
   const aboutBanners = banners.filter(banner => banner.usage === 'about')

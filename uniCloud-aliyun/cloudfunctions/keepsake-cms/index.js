@@ -97,6 +97,7 @@ function normalizePhotos(input) {
     : Array.isArray(input?.list)
       ? input.list
       : []
+  const seen = new Set()
   return source.flatMap((raw, index) => {
     if (typeof raw === 'string' && raw.trim()) {
       return [{
@@ -126,6 +127,13 @@ function normalizePhotos(input) {
       note_en: stringValue(raw, 'note_en') || undefined,
       position: stringValue(raw, 'position') || undefined,
     }]
+  }).filter((photo) => {
+    const url = photo.url.split('?')[0]
+    if (!url || seen.has(url)) {
+      return false
+    }
+    seen.add(url)
+    return true
   })
 }
 

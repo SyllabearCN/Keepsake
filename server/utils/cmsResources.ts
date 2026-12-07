@@ -108,7 +108,7 @@ function normalizePhotos(input: ResourceInput): AlbumPhoto[] {
   })
 
   if (!photos.length && Array.isArray(input.list)) {
-    return input.list.flatMap((url, index) => (
+    const listPhotos = input.list.flatMap((url, index) => (
       typeof url === 'string' && url.trim()
         ? [{
             id: `photo-${index + 1}`,
@@ -117,9 +117,22 @@ function normalizePhotos(input: ResourceInput): AlbumPhoto[] {
           }]
         : []
     ))
+    return dedupePhotos(listPhotos)
   }
 
-  return photos
+  return dedupePhotos(photos)
+}
+
+function dedupePhotos(photos: AlbumPhoto[]) {
+  const seen = new Set<string>()
+  return photos.filter((photo) => {
+    const key = photo.url.split('?')[0]
+    if (!key || seen.has(key)) {
+      return false
+    }
+    seen.add(key)
+    return true
+  })
 }
 
 function normalizeRecord(resource: ResourceName, input: ResourceInput): ResourceInput {

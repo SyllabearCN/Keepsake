@@ -20,6 +20,9 @@ const { data: stories } = await useAsyncData('home-stories', () => {
 })
 
 const albumCountLabel = computed(() => String(media.value.albums.length).padStart(2, '0'))
+const photoCountLabel = computed(() => String(
+  media.value.albums.reduce((total, album) => total + (album.photoCount ?? 0), 0),
+).padStart(2, '0'))
 const usesCloudContent = computed(() => media.value.source === 'cloud')
 const featuredAlbums = computed(() => media.value.albums.slice(0, 3).flatMap((album) => {
   const photos = media.value.gallery.filter(photo => photo.album === album.id)
@@ -151,7 +154,7 @@ function openJourney(journey: Journey) {
     </section>
 
     <section class="border-b border-[var(--line)]">
-      <div class="page-shell grid grid-cols-3 divide-x divide-[var(--line)] py-7 sm:py-9">
+      <div class="page-shell grid grid-cols-2 divide-x divide-[var(--line)] py-7 sm:grid-cols-4 sm:py-9">
         <div class="pr-3 text-center">
           <p class="display text-3xl sm:text-5xl">
             {{ albumCountLabel }}
@@ -160,7 +163,15 @@ function openJourney(journey: Journey) {
             {{ t('home.statsAlbums') }}
           </p>
         </div>
-        <div class="px-3 text-center">
+        <div class="pl-3 text-center sm:px-3">
+          <p class="display text-3xl sm:text-5xl">
+            {{ photoCountLabel }}
+          </p>
+          <p class="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-muted sm:text-[0.65rem]">
+            {{ t('home.statsPhotos') }}
+          </p>
+        </div>
+        <div class="pr-3 pt-7 text-center sm:px-3 sm:pt-0">
           <p class="display text-3xl sm:text-5xl">
             {{ String(journeyCards.length).padStart(2, '0') }}
           </p>
@@ -168,7 +179,7 @@ function openJourney(journey: Journey) {
             {{ t('home.statsTrips') }}
           </p>
         </div>
-        <div class="pl-3 text-center">
+        <div class="pl-3 pt-7 text-center sm:px-3 sm:pt-0">
           <p class="display text-3xl sm:text-5xl">
             {{ String(latestStories.length).padStart(2, '0') }}
           </p>
