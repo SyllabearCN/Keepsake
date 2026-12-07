@@ -26,8 +26,9 @@ const photoCountLabel = computed(() => String(
 const usesCloudContent = computed(() => media.value.source === 'cloud')
 const featuredAlbums = computed(() => media.value.albums.slice(0, 3).flatMap((album) => {
   const photos = media.value.gallery.filter(photo => photo.album === album.id)
-  return photos[0]
-    ? [{ album, cover: photos[0]!, photoCount: album.photoCount ?? photos.length }]
+  const cover = album.cover ?? photos[0]
+  return cover
+    ? [{ album, cover, photoCount: album.photoCount ?? photos.length }]
     : []
 }))
 const journeyCards = computed(() => {

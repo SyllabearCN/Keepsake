@@ -151,7 +151,25 @@ function toAsset(url: string, width = 1600, height = 1000, filename = ''): Media
   }
 }
 
-function mapAlbum(album: CloudAlbum): Album {
+function getAlbumPhotos(album: CloudAlbum) {
+  return album.photos?.length
+    ? album.photos
+    : (album.list ?? []).map(url => ({ url }))
+}
+
+function resolveAlbumCover(album: CloudAlbum) {
+  const photos = getAlbumPhotos(album)
+  if (!photos.length)
+    return undefined
+  const coverUrl = album.cover?.split('?')[0]
+  const coverIndex = coverUrl
+    ? photos.findIndex(photo => photo.url.split('?')[0] === coverUrl)
+    : -1
+  const index = coverIndex >= 0 ? coverIndex : 0
+  return mapGalleryPhoto(album, photos[index]!, index)
+}
+
+function mapAlbum(album: CloudAlbum, cover?: GalleryPhoto): Album {
   return {
     id: album.slug || album._id,
     label: { zh: album.title, en: album.title },
@@ -160,7 +178,8 @@ function mapAlbum(album: CloudAlbum): Album {
       en: `${album.title}, captured on ${album.date}.`,
     },
     date: album.date,
-    photoCount: album.photos?.length ?? album.list?.length ?? 0,
+    photoCount: getAlbumPhotos(album).length,
+    cover,
   }
 }
 
@@ -265,9 +284,7 @@ function buildContent(
   const enabledStories = stories.filter(story => story.enabled !== false)
   const anniversaryAlbum = albums.find(album => album.slug === 'years' || album._id === 'anniversary-years')
   const gallery = enabledAlbums.flatMap((album) => {
-    const photos = album.photos?.length
-      ? album.photos
-      : album.list.map(url => ({ url }))
+    const photos = getAlbumPhotos(album)
     const seen = new Set<string>()
     return photos.flatMap((photo, index) => {
       const url = photo.url.split('?')[0]
@@ -285,7 +302,7 @@ function buildContent(
     manifest: {
       generatedAt,
       source,
-      albums: enabledAlbums.map(mapAlbum),
+      albums: enabledAlbums.map(album => mapAlbum(album, resolveAlbumCover(album))),
       gallery,
       banners: heroBanners.map(banner => toAsset(
         banner.image_url,
@@ -327,10 +344,7 @@ function toHomeContent(content: {
   stories: StoryDocument[]
 }) {
   const manifest = content.manifest
-  const albumCovers = manifest.albums.flatMap((album) => {
-    const cover = manifest.gallery.find(photo => photo.album === album.id)
-    return cover ? [cover] : []
-  })
+  const albumCovers = manifest.albums.flatMap(album => album.cover ? [album.cover] : [])
   return {
     ...manifest,
     gallery: albumCovers,

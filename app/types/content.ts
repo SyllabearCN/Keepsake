@@ -22,6 +22,7 @@ export interface Album {
   description: LocalizedText
   date?: string
   photoCount?: number
+  cover?: GalleryPhoto
 }
 
 export interface Journey {

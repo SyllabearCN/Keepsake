@@ -9,8 +9,9 @@ const { media } = await useMediaLibrary()
 
 const albumCards = computed(() => media.value.albums.flatMap((album) => {
   const photos = media.value.gallery.filter(photo => photo.album === album.id)
-  return photos[0]
-    ? [{ album, cover: photos[0]!, photoCount: photos.length }]
+  const cover = album.cover ?? photos[0]
+  return cover
+    ? [{ album, cover, photoCount: album.photoCount ?? photos.length }]
     : []
 }))
 

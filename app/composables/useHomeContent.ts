@@ -18,6 +18,11 @@ export async function useHomeContent() {
   const { data, pending, error } = await useFetch<MediaManifest>('/api/home', {
     key: 'home-content',
     default: () => emptyManifest,
+    cache: 'no-store',
+    headers: {
+      'Cache-Control': 'no-cache',
+      'pragma': 'no-cache',
+    },
   })
 
   return {
