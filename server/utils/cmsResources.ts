@@ -31,7 +31,7 @@ export const resourceDefinitions: Record<ResourceName, ResourceDefinition> = {
   videos: {
     collection: 'keepsake_videos',
     searchFields: ['title', 'title_en', 'bvid', 'location'],
-    sort: { sort_order: 1, date: -1 },
+    sort: { date: -1, sort_order: 1 },
   },
   banners: {
     collection: 'keepsake_banners',

@@ -26,7 +26,7 @@ watch(open, (isOpen) => {
 
 const embedUrl = computed(() => {
   if (!props.journey) return ''
-  return `https://player.bilibili.com/player.html?isOutside=true&bvid=${props.journey.bvid}&p=1&autoplay=1&t=0&start=0&danmaku=0&session=${playbackSession.value}`
+  return `https://player.bilibili.com/player.html?isOutside=true&bvid=${props.journey.bvid}&p=1&autoplay=1&quality=80&highQn=true&t=0&start=0&danmaku=0&session=${playbackSession.value}`
 })
 
 const watchUrl = computed(() => {

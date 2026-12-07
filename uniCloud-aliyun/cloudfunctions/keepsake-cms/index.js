@@ -23,7 +23,7 @@ const COLLECTIONS = {
   videos: {
     collection: 'keepsake_videos',
     searchFields: ['title', 'title_en', 'bvid', 'location'],
-    sort: [['sort_order', 'asc'], ['date', 'desc']],
+    sort: [['date', 'desc'], ['sort_order', 'asc']],
   },
   banners: {
     collection: 'keepsake_banners',

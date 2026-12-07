@@ -14,10 +14,12 @@ const journeyView = computed({
 
 const journeyCards = computed(() => {
   const source = media.value.source === 'cloud' ? media.value.journeys : fallbackJourneys
-  return source.map((journey, index) => ({
-    ...journey,
-    cover: media.value.journeyCovers[index]?.src ?? '/icons/media-placeholder.svg',
-  }))
+  return source
+    .map((journey, index) => ({
+      ...journey,
+      cover: media.value.journeyCovers[index]?.src ?? '/icons/media-placeholder.svg',
+    }))
+    .sort((left, right) => (right.date || '').localeCompare(left.date || ''))
 })
 
 useSeoMeta({
