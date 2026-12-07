@@ -1,4 +1,8 @@
 import CryptoJS from 'crypto-js'
+import {
+  cloudStorageKeyFromUrl,
+  isManagedAlbumStorageKey,
+} from '#shared/cms'
 
 const TOKEN_KEY = 'keepsake-cms-session'
 const FUNCTION_NAME = 'keepsake-cms'
@@ -166,6 +170,64 @@ export async function callCmsCloud<T>(
 
 export function getCmsSessionToken() {
   return readStoredToken()
+}
+
+export interface CmsStoredFileInfo {
+  fileId?: string
+  name?: string
+  size?: number
+  type?: string
+  url?: string
+}
+
+export async function getCmsFileInfo(fileList: string[]) {
+  const settings = config()
+  const uniqueFiles = [...new Set(fileList.filter(Boolean))]
+  const result: CmsStoredFileInfo[] = []
+
+  for (let start = 0; start < uniqueFiles.length; start += 50) {
+    const chunk = uniqueFiles.slice(start, start + 50)
+    const accessToken = await getAccessToken()
+    const response = await postClient<CmsStoredFileInfo[] | Record<string, CmsStoredFileInfo>>({
+      method: 'serverless.file.resource.info',
+      params: JSON.stringify({ id: chunk.join(',') }),
+      spaceId: settings.spaceId,
+      timestamp: Date.now(),
+      token: accessToken,
+    }, settings.clientSecret)
+    const rows = Array.isArray(response)
+      ? response
+      : Object.values(response ?? {})
+    result.push(...rows.filter(Boolean))
+  }
+
+  return result
+}
+
+export async function deleteCmsFiles(fileList: string[]) {
+  const uniqueFiles = [...new Set(fileList.filter(Boolean))]
+  const invalid = uniqueFiles.filter((url) => {
+    const key = cloudStorageKeyFromUrl(url)
+    return !key || !isManagedAlbumStorageKey(key)
+  })
+  if (invalid.length) {
+    throw new Error('拒绝删除非 keepsake/albums 目录下的云文件。')
+  }
+  if (!uniqueFiles.length) {
+    return { success: true, deleted: 0 }
+  }
+
+  const response = await callCmsCloud<{
+    ok?: boolean
+    deleted?: number
+  }>('deleteStorageFiles', { fileList: uniqueFiles })
+  if (response?.ok === false) {
+    throw new Error('云存储文件删除失败。')
+  }
+  return {
+    success: true,
+    deleted: response?.deleted ?? uniqueFiles.length,
+  }
 }
 
 export async function uploadCmsFile(file: File, usage: string, preferredCloudPath?: string) {

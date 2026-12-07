@@ -91,6 +91,18 @@ function slugify(value, prefix) {
   return slug || `${prefix}-${Date.now()}`
 }
 
+function storageKeyFromUrl(value) {
+  try {
+    const parsed = new URL(value)
+    if (!parsed.hostname.endsWith('.cdn.bspapp.com'))
+      return ''
+    return decodeURIComponent(parsed.pathname).replace(/^\/+/, '')
+  }
+  catch {
+    return ''
+  }
+}
+
 function normalizePhotos(input) {
   const source = Array.isArray(input?.photos)
     ? input.photos
@@ -116,7 +128,7 @@ function normalizePhotos(input) {
     return [{
       id: stringValue(raw, 'id') || `photo-${index + 1}`,
       url,
-      key: stringValue(raw, 'key') || undefined,
+      key: stringValue(raw, 'key') || storageKeyFromUrl(url) || undefined,
       filename: stringValue(raw, 'filename') || url.split('/').pop(),
       width: numberValue(raw, 'width') || undefined,
       height: numberValue(raw, 'height') || undefined,
@@ -533,6 +545,35 @@ async function moveStorageFile(sourceUrl, cloudPath) {
   }
 }
 
+async function deleteStorageFiles(fileList) {
+  if (!Array.isArray(fileList) || !fileList.length) {
+    throw new Error('缺少需要删除的云文件。')
+  }
+  const files = [...new Set(fileList)]
+  const invalid = files.filter((url) => {
+    if (typeof url !== 'string' || !url.startsWith('https://'))
+      return true
+    try {
+      const parsed = new URL(url)
+      const key = decodeURIComponent(parsed.pathname).replace(/^\/+/, '')
+      return !parsed.hostname.endsWith('.cdn.bspapp.com')
+        || !/^keepsake\/albums\/[a-zA-Z0-9/_-]+\.[a-zA-Z0-9]+$/.test(key)
+    }
+    catch {
+      return true
+    }
+  })
+  if (invalid.length) {
+    throw new Error('拒绝删除非 keepsake/albums 目录下的云文件。')
+  }
+  const result = await uniCloud.deleteFile({ fileList: files })
+  return {
+    ok: true,
+    deleted: files.length,
+    result,
+  }
+}
+
 exports.main = async (event = {}) => {
   const action = event.action
   const serviceRequest = authenticateService(event.token)
@@ -590,6 +631,12 @@ exports.main = async (event = {}) => {
       stringValue(event, 'sourceUrl'),
       stringValue(event, 'cloudPath'),
     )
+  }
+  if (action === 'deleteStorageFiles') {
+    if (!serviceRequest && !user) {
+      throw new Error('Unauthorized storage operation')
+    }
+    return await deleteStorageFiles(event.fileList)
   }
   if (action === 'list') {
     return listResource(event.resource, event.query)

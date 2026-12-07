@@ -1,3 +1,4 @@
+import { cloudStorageKeyFromUrl } from '#shared/cms'
 import type {
   AlbumPhoto,
   AlbumRecord,
@@ -94,7 +95,7 @@ function normalizePhotos(input: ResourceInput): AlbumPhoto[] {
     return [{
       id: stringValue(photo, 'id') || `photo-${index + 1}`,
       url,
-      key: stringValue(photo, 'key') || undefined,
+      key: stringValue(photo, 'key') || cloudStorageKeyFromUrl(url) || undefined,
       filename: stringValue(photo, 'filename') || url.split('/').pop(),
       width: numberValue(photo, 'width') || undefined,
       height: numberValue(photo, 'height') || undefined,

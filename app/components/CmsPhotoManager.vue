@@ -8,11 +8,16 @@ import {
   UploadOutlined,
 } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
+import { cloudStorageKeyFromUrl } from '#shared/cms'
 import type { AlbumPhoto } from '#shared/cms'
 import { cmsThumbnail } from '~/utils/cmsThumbnail'
 
 const photos = defineModel<AlbumPhoto[]>({ required: true })
 const cover = defineModel<string>('cover', { default: '' })
+const emit = defineEmits<{
+  remove: [index: number]
+  uploaded: [payload: { photo: AlbumPhoto, index: number }]
+}>()
 const props = withDefaults(defineProps<{
   albumSlug?: string
 }>(), {
@@ -90,16 +95,19 @@ async function upload({ file, onSuccess, onError }: CustomUploadOptions) {
       query: { usage: 'albums', cloudPath },
       body,
     })
-    photos.value = [...photos.value, {
+    const photo: AlbumPhoto = {
       id: `photo-${Date.now()}-${photos.value.length}`,
       url: result.url,
       key: result.key,
       filename: result.filename,
-    }]
+    }
+    const photoIndex = photos.value.length
+    photos.value = [...photos.value, photo]
     if (!cover.value) {
       cover.value = result.url
     }
     onSuccess?.(result)
+    emit('uploaded', { photo, index: photoIndex })
     message.success(`${file.name} 已加入相册`)
   }
   catch (cause) {
@@ -120,6 +128,7 @@ function addUrl() {
   photos.value = [...photos.value, {
     id: `photo-${Date.now()}`,
     url,
+    key: cloudStorageKeyFromUrl(url) || undefined,
     filename: url.split('/').pop(),
   }]
   if (!cover.value) {
@@ -129,12 +138,7 @@ function addUrl() {
 }
 
 function remove(index: number) {
-  const removed = photos.value[index]
-  const next = photos.value.filter((_, photoIndex) => photoIndex !== index)
-  photos.value = next
-  if (removed?.url === cover.value) {
-    cover.value = next[0]?.url ?? ''
-  }
+  emit('remove', index)
 }
 
 function move(index: number, offset: number) {

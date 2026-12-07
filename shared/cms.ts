@@ -1,6 +1,25 @@
 export type ResourceName = 'albums' | 'stories' | 'videos' | 'banners'
 export type BannerUsage = 'hero' | 'about'
 
+export function cloudStorageKeyFromUrl(value: string) {
+  if (!value)
+    return ''
+  try {
+    const parsed = new URL(value)
+    if (!parsed.hostname.endsWith('.cdn.bspapp.com'))
+      return ''
+    return decodeURIComponent(parsed.pathname)
+      .replace(/^\/+/, '')
+  }
+  catch {
+    return ''
+  }
+}
+
+export function isManagedAlbumStorageKey(key: string) {
+  return /^keepsake\/albums\/[a-zA-Z0-9/_-]+\.[a-zA-Z0-9]+$/.test(key)
+}
+
 export interface AlbumPhoto {
   id: string
   url: string

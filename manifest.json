@@ -1,0 +1,8 @@
+{
+  "name": "Keepsake",
+  "appid": "__UNI__KEEPSAKE_CLOUD",
+  "description": "Keepsake project metadata for HBuilderX uniCloud deployment",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "vueVersion": "3"
+}

@@ -1,8 +1,20 @@
 <script setup lang="ts">
-import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons-vue'
+import { h } from 'vue'
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  SafetyCertificateOutlined,
+  SearchOutlined,
+} from '@ant-design/icons-vue'
 import { Modal, message } from 'ant-design-vue'
+import { deleteCmsFiles, getCmsFileInfo } from '~/utils/cmsCloud'
 import type { AlbumRecord } from '#shared/cms'
-import { enabledOptions } from '#shared/cms'
+import {
+  cloudStorageKeyFromUrl,
+  enabledOptions,
+  isManagedAlbumStorageKey,
+} from '#shared/cms'
 import { cmsThumbnail } from '~/utils/cmsThumbnail'
 
 definePageMeta({
@@ -30,6 +42,7 @@ const {
 
 const editorOpen = ref(false)
 const current = ref<AlbumRecord | null>(null)
+const auditing = ref(false)
 
 const columns = [
   { title: '相册', key: 'album', width: 330 },
@@ -70,10 +83,12 @@ async function remove(record: AlbumRecord) {
     async onOk() {
       try {
         await request(`/api/cms/resources/albums/${record._id}`, { method: 'DELETE' })
-        message.success('相册已删除')
+        await deleteCmsFiles(record.photos.map(photo => photo.url))
+        message.success('相册及其云存储照片已删除')
         await load()
       }
       catch (cause) {
+        await load()
         message.error(errorMessage(cause))
       }
     },
@@ -82,6 +97,55 @@ async function remove(record: AlbumRecord) {
 
 function preview() {
   window.open('/gallery', '_blank', 'noopener')
+}
+
+async function auditStorage() {
+  auditing.value = true
+  try {
+    const response = await request<{ items: AlbumRecord[] }>('/api/cms/resources/albums', {
+      query: {
+        enabled: 'all',
+        page: 1,
+        pageSize: 100,
+      },
+    })
+    const albums = response.items
+    const photos = albums.flatMap(album => album.photos.map(photo => ({
+      album: album.title,
+      ...photo,
+    })))
+    const invalid = photos.filter(photo => (
+      !photo.key
+      || !isManagedAlbumStorageKey(photo.key)
+      || (cloudStorageKeyFromUrl(photo.url) && cloudStorageKeyFromUrl(photo.url) !== photo.key)
+    ))
+    const info = await getCmsFileInfo(photos.map(photo => photo.url))
+    const available = new Set(
+      info.flatMap(item => [item.fileId, item.url]).filter((value): value is string => Boolean(value)),
+    )
+    const missing = photos.filter(photo => !available.has(photo.url))
+
+    const lines = [
+      `已检查 ${albums.length} 本相册、${photos.length} 张照片。`,
+      `云存储缺失：${missing.length} 张`,
+      `数据库路径异常：${invalid.length} 张`,
+      missing.length || invalid.length
+        ? `问题相册：${[...new Set([...missing, ...invalid].map(photo => photo.album))].join('、')}`
+        : '所有照片引用与云存储文件一致。',
+    ]
+    Modal.info({
+      title: '云存储一致性检查',
+      width: 620,
+      content: h('div', { style: 'white-space: pre-line; line-height: 1.8' }, lines.join('\n')),
+      okText: '知道了',
+    })
+  }
+  catch (cause) {
+    message.error(errorMessage(cause))
+  }
+  finally {
+    auditing.value = false
+  }
 }
 
 onMounted(() => {
@@ -99,6 +163,13 @@ onMounted(() => {
       description="整理照片顺序、封面与启用状态，保存后会同步到 Keepsake 相册页面。"
     >
       <template #actions>
+        <a-button
+          :loading="auditing"
+          @click="auditStorage"
+        >
+          <SafetyCertificateOutlined />
+          检查一致性
+        </a-button>
         <a-button
           class="cms-add-button"
           type="primary"
